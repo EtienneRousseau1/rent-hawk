@@ -7,6 +7,12 @@ from scraper.config import settings
 from scraper.db import make_engine, make_session_factory
 
 
+@pytest.fixture(autouse=True)
+def isolated_rentcast_cache(tmp_path, monkeypatch):
+    """Never read or write the real API response cache from tests."""
+    monkeypatch.setattr(settings, "rentcast_cache_dir", str(tmp_path / "rentcast-cache"))
+
+
 @pytest.fixture(scope="session")
 def engine():
     """Migrate the test database once per session using the real Alembic migrations."""
