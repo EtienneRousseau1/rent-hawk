@@ -1,0 +1,60 @@
+<!-- Synthetic AppFolio /listings page for tests. Mirrors the real template's structure;
+     all addresses, prices and text are made up. -->
+<html><body><main>
+<div class="listing-item result js-listing-item" id="listing_101">
+  <a href="/listings/detail/11111111-1111-4111-8111-111111111111"><div class="listing-item__figure"></div></a>
+  <div class="listing-item__body">
+    <div class="detail-box js-listing-quick-facts"><dl>
+      <div class="detail-box__item"><dt class="detail-box__label">RENT</dt><dd class="detail-box__value">$3,450</dd></div>
+      <div class="detail-box__item"><dt class="detail-box__label">Bed / Bath</dt><dd class="detail-box__value">1 bd / 1 ba</dd></div>
+      <div class="detail-box__item"><dt class="detail-box__label">Square Feet</dt><dd class="detail-box__value">650</dd></div>
+      <div class="detail-box__item"><dt class="detail-box__label">Available</dt><dd class="detail-box__value js-listing-available">NOW</dd></div>
+    </dl></div>
+    <h2 class="listing-item__title js-listing-title"><a href="/listings/detail/11111111-1111-4111-8111-111111111111">Sunny Mission 1BR with Deck</a></h2>
+    <p><span class="js-listing-address">100 Test Street, #2, San Francisco, CA 94110</span></p>
+    <p><span class="js-listing-pet-policy"><span>Pet Policy:</span> Cats allowed</span></p>
+  </div>
+</div>
+<div class="listing-item result js-listing-item" id="listing_102">
+  <a href="/listings/detail/22222222-2222-4222-8222-222222222222"></a>
+  <div class="listing-item__body">
+    <div class="detail-box js-listing-quick-facts"><dl>
+      <div class="detail-box__item"><dt class="detail-box__label">RENT</dt><dd class="detail-box__value">$2,895 - $3,095</dd></div>
+      <div class="detail-box__item"><dt class="detail-box__label">Bed / Bath</dt><dd class="detail-box__value">Studio / 1 ba</dd></div>
+      <div class="detail-box__item"><dt class="detail-box__label">Available</dt><dd class="detail-box__value js-listing-available">1/15/27</dd></div>
+    </dl></div>
+    <h2 class="listing-item__title js-listing-title"><a href="/listings/detail/22222222-2222-4222-8222-222222222222">Hayes Valley Studio</a></h2>
+    <p><span class="js-listing-address">200 Example Avenue, San Francisco, CA 94102</span></p>
+    <p><span class="u-space-rm js-listing-square-feet">Square Feet: 480</span></p>
+  </div>
+</div>
+<div class="listing-item result js-listing-item" id="listing_103">
+  <a href="/listings/detail/33333333-3333-4333-8333-333333333333"></a>
+  <div class="listing-item__body">
+    <div class="detail-box js-listing-quick-facts"><dl>
+      <div class="detail-box__item"><dt class="detail-box__label">RENT</dt><dd class="detail-box__value">$4,100</dd></div>
+      <div class="detail-box__item"><dt class="detail-box__label">Bed / Bath</dt><dd class="detail-box__value">2 bd / 1.5 ba</dd></div>
+    </dl></div>
+    <h2 class="listing-item__title js-listing-title"><a href="/listings/detail/33333333-3333-4333-8333-333333333333">Marin 2BR</a></h2>
+    <p><span class="js-listing-address">300 Sample Lane, Mill Valley, CA 94941</span></p>
+  </div>
+</div>
+<div class="listing-item result js-listing-item" id="listing_104">
+  <a href="/listings/detail/44444444-4444-4444-8444-444444444444"></a>
+  <div class="listing-item__body">
+    <div class="detail-box js-listing-quick-facts"><dl>
+      <div class="detail-box__item"><dt class="detail-box__label">RENT</dt><dd class="detail-box__value">Call for pricing</dd></div>
+    </dl></div>
+    <h2 class="listing-item__title js-listing-title"><a href="/listings/detail/44444444-4444-4444-8444-444444444444">Price on request</a></h2>
+    <p><span class="js-listing-address">400 Nowhere Street, San Francisco, CA 94110</span></p>
+  </div>
+</div>
+<div class='listings__page-buttons'></div>
+</main>
+<script type="text/javascript">
+  window.googleMap = new GoogleMap({
+    container: 'googlemap',
+    markers: [{"latitude":37.7599,"longitude":-122.4148,"address":"100 Test Street, #2, San Francisco, CA 94110","rent_range":"$3,450","unit_specs":"1 bd, 1 ba","listing_id":101,"detail_page_url":"/listings/detail/11111111-1111-4111-8111-111111111111"},{"latitude":37.7765,"longitude":-122.4245,"address":"200 Example Avenue, San Francisco, CA 94102","rent_range":"$2,895 - $3,095","unit_specs":"Studio, 1 ba","listing_id":102,"detail_page_url":"/listings/detail/22222222-2222-4222-8222-222222222222"},{"latitude":37.9060,"longitude":-122.5450,"address":"300 Sample Lane, Mill Valley, CA 94941","rent_range":"$4,100","unit_specs":"2 bd, 1.5 ba","listing_id":103,"detail_page_url":"/listings/detail/33333333-3333-4333-8333-333333333333"}],
+  });
+</script>
+</body></html>

@@ -48,6 +48,7 @@ def listings(
     radius_miles: float | None = None,
     posted_within_days: int | None = None,
     sort: SortKey = "price",
+    sf_only: bool = True,
     limit: int = Query(500, le=2000),
 ):
     """Listings matching the filters, as a GeoJSON FeatureCollection (unmappable ones are skipped)."""
@@ -67,6 +68,7 @@ def listings(
             radius_miles=radius_miles,
             posted_within_days=posted_within_days,
             sort=sort,
+            sf_only=sf_only,
             limit=limit,
         )
     except ValidationError as e:
@@ -109,10 +111,10 @@ def neighborhoods(session: SessionDep):
 
 @app.get("/api/meta")
 def meta(session: SessionDep):
-    """Values for populating filter controls."""
+    """Values for populating filter controls. Counts and ranges cover SF listings only."""
     price_min, price_max, total = session.execute(
         select(func.min(Listing.price_cents), func.max(Listing.price_cents), func.count()).where(
-            Listing.is_active
+            Listing.is_active, Listing.neighborhood.is_not(None)
         )
     ).one()
     return {
@@ -124,8 +126,6 @@ def meta(session: SessionDep):
         ),
         "sources": sorted(session.scalars(select(Source.name))),
         "outside_sf": session.scalar(
-            select(func.count()).where(
-                Listing.is_active, Listing.lat.is_not(None), Listing.neighborhood.is_(None)
-            )
+            select(func.count()).where(Listing.is_active, Listing.neighborhood.is_(None))
         ),
     }

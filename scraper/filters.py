@@ -35,6 +35,7 @@ class ListingFilter(BaseModel):
     radius_miles: float | None = None
     posted_within_days: int | None = None
     active_only: bool = True
+    sf_only: bool = False  # only listings inside an SF neighborhood boundary
     sort: SortKey = "price"
     limit: int = 100
 
@@ -71,6 +72,8 @@ def build_query(f: ListingFilter) -> Select:
 
     if f.active_only:
         q = q.where(Listing.is_active)
+    if f.sf_only:
+        q = q.where(Listing.neighborhood.is_not(None))
     if f.min_price is not None:
         q = q.where(Listing.price_cents >= f.min_price * 100)
     if f.max_price is not None:

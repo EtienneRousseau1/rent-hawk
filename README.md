@@ -5,8 +5,8 @@ Zumper/PadMapper, the RentCast API, ...), normalizes them into one schema, track
 price and field changes over time, and will later dedupe cross-posted units and flag
 underpriced listings.
 
-**Status:** RentCast API adapter, data cleaning, search filters, and a map UI of San Francisco.
-Scraped sources (Craigslist, AppFolio, Zumper) come next.
+**Status:** Real listings from SF property managers' AppFolio portals, a RentCast API adapter
+(cached, quota-capped), data cleaning, search filters, and a map UI of San Francisco.
 
 ## How it works
 
@@ -69,6 +69,26 @@ API endpoints (used by the UI, handy with curl too):
 | `GET /api/listings?min_beds=2&max_price=4500&neighborhood=Mission` | GeoJSON of matching listings |
 | `GET /api/neighborhoods` | Neighborhood polygons with listing count and median rent |
 | `GET /api/meta` | Values for the filter controls |
+
+## Real data: AppFolio portals (free, no key)
+
+Many SF property managers list vacancies on public AppFolio portals
+(`https://<portal>.appfolio.com/listings`), all built from the same template.
+
+```bash
+uv run python -m scraper run --source appfolio
+```
+
+- Portals to crawl are set in `APPFOLIO_PORTALS` (comma-separated subdomains); defaults are in
+  `scraper/config.py`. To add a property manager, find their `*.appfolio.com/listings` page and
+  add the subdomain.
+- AppFolio's robots.txt allows crawling with a 10s crawl delay; the adapter waits 10s
+  between portals, so 10 portals take about 1.5 minutes. A broken portal is logged and skipped.
+- Portals mix in non-apartments. Listings with no bedroom count (retail, offices, parking,
+  single rooms) or 0 bathrooms (rooms with a shared bath) are rejected as `failed`, but their
+  raw payloads are still kept.
+- Some property managers also list Marin and East Bay units. Those are stored, but they get
+  no neighborhood and the map hides them (`sf_only`).
 
 ## Real data: RentCast
 
