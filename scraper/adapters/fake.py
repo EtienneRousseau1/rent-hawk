@@ -4,6 +4,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any
 
+from scraper import cleaning
 from scraper.adapters.base import SourceAdapter
 from scraper.models import NormalizedListing, RawListing
 
@@ -133,6 +134,6 @@ class FakeAdapter(SourceAdapter):
             address=p.get("address"),
             lat=p.get("lat"),
             lng=p.get("lng"),
-            neighborhood=p.get("hood"),
+            neighborhood=cleaning.neighborhood_for_point(p.get("lat"), p.get("lng")) or p.get("hood"),
             posted_at=datetime.fromisoformat(p["posted"]) if p.get("posted") else None,
         )

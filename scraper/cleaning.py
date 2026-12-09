@@ -1,17 +1,25 @@
 """Shared helpers adapters use to turn messy source data into clean listing fields."""
 
+import json
 import re
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
+from functools import cache
+from pathlib import Path
 from typing import Any
+
+from shapely.geometry import Point, shape
+from shapely.prepared import prep
+
+NEIGHBORHOODS_GEOJSON = Path(__file__).parent / "data" / "sf_neighborhoods.geojson"
 
 # Monthly rents outside this range are almost always data errors (a $1 placeholder,
 # a sale price posted as a rental, a weekly rate). Adjust if you widen the search area.
 MIN_RENT_CENTS = 800_00
 MAX_RENT_CENTS = 30_000_00
 
-# Approximate primary neighborhood for each SF zip code. Zips span several
-# neighborhoods, so this is a coarse first pass; lat/lng polygons can refine it later.
+# Fallback when a listing has no coordinates: approximate primary neighborhood per zip.
+# Zips span several neighborhoods, so neighborhood_for_point() is preferred.
 SF_ZIP_NEIGHBORHOODS = {
     "94102": "Hayes Valley / Tenderloin",
     "94103": "SoMa",
@@ -94,6 +102,30 @@ def clean_zip(value: Any) -> str | None:
 
 def neighborhood_for_zip(zip_code: str | None) -> str | None:
     return SF_ZIP_NEIGHBORHOODS.get(zip_code or "")
+
+
+@cache
+def _neighborhood_polygons():
+    features = json.loads(NEIGHBORHOODS_GEOJSON.read_text())["features"]
+    return [(f["properties"]["name"], prep(shape(f["geometry"]))) for f in features]
+
+
+def neighborhood_for_point(lat: float | None, lng: float | None) -> str | None:
+    """Official SF neighborhood (DataSF Analysis Neighborhoods) containing the point.
+
+    Returns None for points outside San Francisco.
+    """
+    if lat is None or lng is None:
+        return None
+    point = Point(lng, lat)
+    return next((name for name, poly in _neighborhood_polygons() if poly.contains(point)), None)
+
+
+def resolve_neighborhood(lat: float | None, lng: float | None, zip_code: str | None) -> str | None:
+    """Neighborhood from coordinates if we have them, else a best guess from the zip code."""
+    if lat is not None and lng is not None:
+        return neighborhood_for_point(lat, lng)
+    return neighborhood_for_zip(zip_code)
 
 
 def build_title(

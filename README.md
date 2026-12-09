@@ -5,8 +5,8 @@ Zumper/PadMapper, the RentCast API, ...), normalizes them into one schema, track
 price and field changes over time, and will later dedupe cross-posted units and flag
 underpriced listings.
 
-**Status:** Step 1. This is the foundation: database, adapter interface, and an end-to-end
-pipeline driven by a fake adapter. There's no real scraping yet.
+**Status:** RentCast API adapter, data cleaning, search filters, and a map UI of San Francisco.
+Scraped sources (Craigslist, AppFolio, Zumper) come next.
 
 ## How it works
 
@@ -38,7 +38,59 @@ docker compose up -d --wait    # Postgres 16 on localhost:5433 (also creates ren
 uv run alembic upgrade head    # create tables
 ```
 
-## Usage
+## Run it locally (map UI)
+
+Two processes: the API (FastAPI, port 8000) and the web app (Vite + React, port 5173).
+
+```bash
+# 1. Load some data (no API key needed: synthetic SF sample)
+uv run python -m scraper run --source rentcast --from-file tests/fixtures/rentcast_sf_sample.json
+
+# 2. Terminal A: API
+uv run uvicorn scraper.api:app --reload --port 8000
+
+# 3. Terminal B: web app
+cd web && npm install && npm run dev
+```
+
+Open http://localhost:5173. You'll see:
+
+- **SF neighborhood boundaries.** These are the 41 official DataSF "Analysis Neighborhoods".
+  Click one, or several, to filter to them.
+- **Listings as dots** colored by price per sqft, relative to your current results:
+  green is cheap and red is pricey.
+- **A sidebar** with rent range, beds, baths, property type, how recently it was listed,
+  and sorting. Click a listing to fly to it on the map.
+
+API endpoints (used by the UI, handy with curl too):
+
+| Endpoint | Returns |
+|---|---|
+| `GET /api/listings?min_beds=2&max_price=4500&neighborhood=Mission` | GeoJSON of matching listings |
+| `GET /api/neighborhoods` | Neighborhood polygons with listing count and median rent |
+| `GET /api/meta` | Values for the filter controls |
+
+## Real data: RentCast
+
+1. Get an API key at https://app.rentcast.io/app/api and put it in `.env` as `RENTCAST_API_KEY`.
+2. `uv run python -m scraper run --source rentcast`
+
+Each page of results is one API request (up to 500 listings) and counts against your
+monthly quota. `RENTCAST_MAX_PAGES` (default 1) caps requests per run. Optional
+`RENTCAST_PRICE` / `RENTCAST_BEDROOMS` / `RENTCAST_PROPERTY_TYPE` filter on RentCast's side.
+
+### How the data gets cleaned
+
+| Problem in the raw data | What we do |
+|---|---|
+| Prices as `3195`, `"$3,195"`, `"$3,195/mo"` | Parse to integer cents |
+| Placeholder or junk prices ($1, sale prices) | Reject outside $800–$30,000/mo; the listing counts as `failed` but its raw payload is kept |
+| No neighborhood field | Point-in-polygon on the official SF boundaries, with the zip code as a fallback |
+| Listings outside SF | Neighborhood left empty and hidden from the map |
+| Fields that change on every fetch (`lastSeenDate`, `daysOnMarket`) | Dropped before hashing, so unchanged listings aren't re-stored |
+| No title | Generated, e.g. "2BR/1.5BA Apartment in Mission" |
+
+## CLI usage
 
 ```bash
 uv run python -m scraper run --source fake
@@ -50,6 +102,16 @@ uv run python -m scraper run --source fake
 # Simulate a price change on one fake listing
 FAKE_PRICE_OVERRIDES='fake-1=$3,350' uv run python -m scraper run --source fake
 # fetched=5 raw_new=1 new=0 updated=1 unchanged=4 failed=0
+```
+
+Search from the terminal with the same filters the UI uses:
+
+```bash
+# 2+ beds under $4,500 within 1.5 miles of Dolores Park, nearest first
+uv run python -m scraper search --beds 2 --max-price 4500 --near 37.7596,-122.4269 --radius 1.5 --sort distance
+
+# Best price per sqft in two neighborhoods
+uv run python -m scraper search --neighborhood "mission,inner sunset" --sort price_per_sqft
 ```
 
 ## Tests
@@ -109,8 +171,15 @@ scraper/
   schema.py          SQLAlchemy tables
   db.py              engine / session setup
   config.py          settings from .env
+  adapters/rentcast.py  RentCast API adapter
+  cleaning.py        shared parsing/cleanup helpers, SF neighborhood lookup
+  filters.py         ListingFilter + search() used by the CLI and API
+  api.py             FastAPI app for the UI
+  data/              SF neighborhood boundaries (DataSF, simplified)
   pipeline.py        run_source(): fetch → store raw → normalize → upsert
-  cli.py             python -m scraper run --source <name>
+  cli.py             python -m scraper run|search
+web/                 Vite + React + MapLibre map UI
+scripts/             synthetic sample data generator
 migrations/          Alembic
-tests/               pytest (pipeline upsert/versioning)
+tests/               pytest
 ```

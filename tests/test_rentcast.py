@@ -31,6 +31,23 @@ def test_parse_price_rejects_junk(raw):
         cleaning.parse_price_cents(raw)
 
 
+@pytest.mark.parametrize(
+    "lat, lng, expected",
+    [
+        (37.7616, -122.4750, "Inner Sunset"),
+        (37.8005, -122.4360, "Marina"),
+        (37.7527, -122.4155, "Mission"),
+        (37.8044, -122.2712, None),  # Oakland
+    ],
+)
+def test_neighborhood_for_point(lat, lng, expected):
+    assert cleaning.neighborhood_for_point(lat, lng) == expected
+
+
+def test_resolve_neighborhood_falls_back_to_zip():
+    assert cleaning.resolve_neighborhood(None, None, "94122") == "Inner Sunset"
+
+
 def test_build_title():
     assert cleaning.build_title(Decimal(0), Decimal(1), "Condo", None) == "Studio/1BA Condo"
     assert (
@@ -61,8 +78,8 @@ def test_normalize_maps_and_cleans_fields():
     assert n.price_cents == 410000
     assert n.address == "123 Main St, San Francisco, CA 94110"
     assert n.zip_code == "94110"
-    assert n.neighborhood == "Mission / Bernal Heights"
-    assert n.title == "2BR/1.5BA Apartment in Mission / Bernal Heights"
+    assert n.neighborhood == "Mission"  # from coordinates, not the zip code
+    assert n.title == "2BR/1.5BA Apartment in Mission"
     assert (n.beds, n.baths, n.sqft) == (Decimal(2), Decimal("1.5"), 950)
     assert n.posted_at.isoformat() == "2026-12-01T00:00:00+00:00"
 

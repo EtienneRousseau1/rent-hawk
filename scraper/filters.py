@@ -26,6 +26,7 @@ class ListingFilter(BaseModel):
     min_baths: Decimal | None = None
     min_sqft: int | None = None
     neighborhoods: list[str] = []  # case-insensitive substring match, any of
+    neighborhood_names: list[str] = []  # exact official names, any of (used by the map)
     zip_codes: list[str] = []
     property_types: list[str] = []
     sources: list[str] = []
@@ -84,6 +85,8 @@ def build_query(f: ListingFilter) -> Select:
         q = q.where(Listing.sqft >= f.min_sqft)
     if f.neighborhoods:
         q = q.where(or_(*(Listing.neighborhood.ilike(f"%{n}%") for n in f.neighborhoods)))
+    if f.neighborhood_names:
+        q = q.where(Listing.neighborhood.in_(f.neighborhood_names))
     if f.zip_codes:
         q = q.where(Listing.zip_code.in_(f.zip_codes))
     if f.property_types:
