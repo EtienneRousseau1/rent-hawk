@@ -76,8 +76,21 @@ API endpoints (used by the UI, handy with curl too):
 2. `uv run python -m scraper run --source rentcast`
 
 Each page of results is one API request (up to 500 listings) and counts against your
-monthly quota. `RENTCAST_MAX_PAGES` (default 1) caps requests per run. Optional
-`RENTCAST_PRICE` / `RENTCAST_BEDROOMS` / `RENTCAST_PROPERTY_TYPE` filter on RentCast's side.
+monthly quota (the free plan includes 50). Three things keep you inside it:
+
+| Guard | Setting | What it does |
+|---|---|---|
+| Response cache | `RENTCAST_CACHE_TTL_HOURS=72` | Re-runs within 3 days reuse the saved response and cost **0 requests**. Stored in `.cache/rentcast/`. |
+| Page cap | `RENTCAST_MAX_PAGES=1` | Max requests per run. |
+| Monthly budget | `RENTCAST_MONTHLY_BUDGET=45` | Hard stop. Real requests are counted per calendar month in `.cache/rentcast-usage.json`; at the cap the loader refuses to call the API (cached data still works). |
+
+`--refresh` ignores the cache and re-fetches, but still counts against the budget.
+Requests made outside this tool (another machine, the RentCast dashboard) aren't counted,
+which is why the budget sits below 50.
+
+Optional `RENTCAST_PRICE` / `RENTCAST_BEDROOMS` / `RENTCAST_PROPERTY_TYPE` filter on
+RentCast's side. Prefer leaving them empty and filtering locally: every distinct
+combination is a separate cache entry, so changing them costs new requests.
 
 ### How the data gets cleaned
 

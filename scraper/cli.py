@@ -4,6 +4,7 @@ from dataclasses import asdict
 from decimal import Decimal
 
 from scraper.adapters import ADAPTERS, RentCastAdapter
+from scraper.cache import BudgetExceeded
 from scraper.db import make_engine, make_session_factory
 from scraper.filters import ListingFilter, search
 from scraper.pipeline import run_source
@@ -26,6 +27,9 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--source", required=True, choices=sorted(ADAPTERS))
     run.add_argument(
         "--from-file", help="rentcast only: process a saved API response instead of calling the API"
+    )
+    run.add_argument(
+        "--refresh", action="store_true", help="rentcast only: ignore cached API responses and re-fetch"
     )
 
     s = sub.add_parser("search", help="Filter stored listings")
@@ -72,13 +76,16 @@ def main(argv: list[str] | None = None) -> int:
     session_factory = make_session_factory(make_engine())
 
     if args.command == "run":
-        if args.from_file:
-            if args.source != RentCastAdapter.name:
-                raise SystemExit("--from-file is only supported for --source rentcast")
-            adapter = RentCastAdapter(from_file=args.from_file)
+        if (args.from_file or args.refresh) and args.source != RentCastAdapter.name:
+            raise SystemExit("--from-file and --refresh are only supported for --source rentcast")
+        if args.source == RentCastAdapter.name:
+            adapter = RentCastAdapter(from_file=args.from_file, refresh=args.refresh)
         else:
             adapter = ADAPTERS[args.source]()
-        stats = run_source(adapter, session_factory)
+        try:
+            stats = run_source(adapter, session_factory)
+        except BudgetExceeded as e:
+            raise SystemExit(str(e)) from None
         print(" ".join(f"{k}={v}" for k, v in asdict(stats).items()))
 
     elif args.command == "search":

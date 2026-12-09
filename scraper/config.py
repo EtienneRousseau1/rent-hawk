@@ -1,6 +1,10 @@
+from pathlib import Path
 from typing import Any
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
 class Settings(BaseSettings):
@@ -17,6 +21,17 @@ class Settings(BaseSettings):
     rentcast_bedrooms: str = ""
     rentcast_property_type: str = ""
     rentcast_max_pages: int = 1
+    rentcast_cache_ttl_hours: float = 72
+    rentcast_cache_dir: str = ""  # default: <project>/.cache/rentcast
+    # Hard cap on real API requests per calendar month. Free plan = 50; keep some margin.
+    rentcast_monthly_budget: int = 45
+
+    def rentcast_cache_path(self) -> Path:
+        return Path(self.rentcast_cache_dir) if self.rentcast_cache_dir else PROJECT_ROOT / ".cache" / "rentcast"
+
+    def rentcast_usage_path(self) -> Path:
+        # Deliberately outside the cache directory, so clearing the cache doesn't reset the count.
+        return self.rentcast_cache_path().parent / "rentcast-usage.json"
 
     def rentcast_search_params(self) -> dict[str, Any]:
         params = {
