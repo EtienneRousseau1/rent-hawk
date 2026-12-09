@@ -68,6 +68,8 @@ class Listing(Base):
     lat: Mapped[float | None] = mapped_column(Double)
     lng: Mapped[float | None] = mapped_column(Double)
     neighborhood: Mapped[str | None] = mapped_column(String(128))
+    zip_code: Mapped[str | None] = mapped_column(String(10), index=True)
+    property_type: Mapped[str | None] = mapped_column(String(64))
     posted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     first_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

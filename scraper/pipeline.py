@@ -18,7 +18,7 @@ log = logging.getLogger(__name__)
 # Changes to these fields write a listing_versions row.
 TRACKED_FIELDS = ("price_cents", "title", "beds", "baths", "sqft", "address", "neighborhood")
 # Copied onto the listing row on every upsert.
-UPDATABLE_FIELDS = (*TRACKED_FIELDS, "url", "lat", "lng", "posted_at")
+UPDATABLE_FIELDS = (*TRACKED_FIELDS, "url", "lat", "lng", "posted_at", "zip_code", "property_type")
 
 
 @dataclass

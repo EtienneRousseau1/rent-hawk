@@ -34,4 +34,6 @@ class NormalizedListing(BaseModel):
     lat: float | None = None
     lng: float | None = None
     neighborhood: str | None = None
+    zip_code: str | None = None
+    property_type: str | None = None
     posted_at: datetime | None = None
