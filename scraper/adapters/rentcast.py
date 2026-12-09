@@ -88,7 +88,8 @@ class RentCastAdapter(SourceAdapter):
     def normalize(self, raw: RawListing) -> NormalizedListing:
         p = raw.payload
         zip_code = cleaning.clean_zip(p.get("zipCode"))
-        neighborhood = cleaning.neighborhood_for_zip(zip_code)
+        lat, lng = p.get("latitude"), p.get("longitude")
+        neighborhood = cleaning.resolve_neighborhood(lat, lng, zip_code)
         beds = cleaning.parse_decimal(p.get("bedrooms"))
         baths = cleaning.parse_decimal(p.get("bathrooms"))
         property_type = p.get("propertyType") or None
@@ -102,8 +103,8 @@ class RentCastAdapter(SourceAdapter):
             baths=baths,
             sqft=cleaning.parse_int(p.get("squareFootage")),
             address=cleaning.clean_address(p.get("formattedAddress")),
-            lat=p.get("latitude"),
-            lng=p.get("longitude"),
+            lat=lat,
+            lng=lng,
             neighborhood=neighborhood,
             zip_code=zip_code,
             property_type=property_type,
