@@ -26,6 +26,15 @@ class Settings(BaseSettings):
     # Hard cap on real API requests per calendar month. Free plan = 50; keep some margin.
     rentcast_monthly_budget: int = 45
 
+    # AppFolio portal subdomains (<portal>.appfolio.com) of property managers with SF rentals.
+    appfolio_portals: str = (
+        "progressivesf,amore,apg,ggproperties,improperties,luminor,towerrents,cybus,"
+        "chandlerproperties,twobliving"
+    )
+
+    def appfolio_portal_list(self) -> list[str]:
+        return [p.strip() for p in self.appfolio_portals.split(",") if p.strip()]
+
     def rentcast_cache_path(self) -> Path:
         return Path(self.rentcast_cache_dir) if self.rentcast_cache_dir else PROJECT_ROOT / ".cache" / "rentcast"
 

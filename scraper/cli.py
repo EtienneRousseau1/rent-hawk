@@ -47,6 +47,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--radius", type=float, dest="radius_miles", help="miles from --near")
     s.add_argument("--posted-within", type=int, dest="posted_within_days", help="days")
     s.add_argument("--include-inactive", action="store_true")
+    s.add_argument("--sf-only", action="store_true", help="only listings inside SF neighborhood boundaries")
     s.add_argument("--sort", default="price", choices=["price", "-price", "price_per_sqft", "newest", "distance"])
     s.add_argument("--limit", type=int, default=25)
     return parser
