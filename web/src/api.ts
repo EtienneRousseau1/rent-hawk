@@ -100,5 +100,21 @@ export function sourceLink(p: Pick<ListingProps, 'source' | 'url'>): { href: str
   return url.protocol === 'https:' ? { href: url.href, site: url.hostname } : null
 }
 
+/**
+ * Craigslist's SF apartment search with the current filters applied. This is only a link for the user to open:
+ * Craigslist's terms ban collecting its content, so we never fetch it. Neighborhood, type and sort don't carry over.
+ */
+export function craigslistSearchUrl(f: Filters): string {
+  const url = new URL('https://sfbay.craigslist.org/search/sfc/apa')
+  const q = url.searchParams
+  if (f.minPrice) q.set('min_price', f.minPrice)
+  if (f.maxPrice) q.set('max_price', f.maxPrice)
+  if (f.studioOnly) q.set('max_bedrooms', '0')
+  else if (f.minBeds) q.set('min_bedrooms', f.minBeds)
+  // Craigslist only takes whole bathrooms; round down so 1.5+ doesn't hide matches.
+  if (f.minBaths) q.set('min_bathrooms', String(Math.floor(Number(f.minBaths))))
+  return url.href
+}
+
 export const bedBath = (p: Pick<ListingProps, 'beds' | 'baths'>) =>
   `${p.beds === 0 ? 'Studio' : p.beds == null ? '?' : `${p.beds} bd`} · ${p.baths ?? '?'} ba`

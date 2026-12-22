@@ -121,6 +121,21 @@ select {
   cursor: pointer;
 }
 
+.external-search {
+  display: block;
+  margin-top: 12px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  text-align: center;
+  text-decoration: none;
+  color: var(--accent);
+}
+
+.external-search:hover {
+  background: var(--panel);
+}
+
 .summary {
   padding: 10px 16px;
   border-bottom: 1px solid var(--border);
