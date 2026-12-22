@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   bedBath,
+  craigslistSearchUrl,
   emptyFilters,
   fetchListings,
   fetchMeta,
@@ -197,6 +198,10 @@ export default function App() {
           </div>
 
           <button className="reset" onClick={() => setFilters(emptyFilters)}>Reset filters</button>
+          <a className="external-search" href={craigslistSearchUrl(filters)} target="_blank" rel="noopener noreferrer"
+            title="Opens Craigslist with your rent, bedroom and bathroom filters">
+            Search Craigslist ↗
+          </a>
         </section>
 
         <section className="summary">
