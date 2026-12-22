@@ -90,5 +90,15 @@ export const fetchMeta = () => get<Meta>('/api/meta')
 export const money = (n: number | null | undefined) =>
   n == null ? '—' : n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
 
+// Sources whose `url` is a real public page. RentCast is an API with no listing pages, and fake data links nowhere.
+const LINKABLE_SOURCES = new Set(['appfolio'])
+
+/** The original listing page and its site name, or null if there is no page to open. */
+export function sourceLink(p: Pick<ListingProps, 'source' | 'url'>): { href: string; site: string } | null {
+  if (!LINKABLE_SOURCES.has(p.source) || !URL.canParse(p.url)) return null
+  const url = new URL(p.url)
+  return url.protocol === 'https:' ? { href: url.href, site: url.hostname } : null
+}
+
 export const bedBath = (p: Pick<ListingProps, 'beds' | 'baths'>) =>
   `${p.beds === 0 ? 'Studio' : p.beds == null ? '?' : `${p.beds} bd`} · ${p.baths ?? '?'} ba`

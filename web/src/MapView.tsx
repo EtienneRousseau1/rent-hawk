@@ -2,7 +2,7 @@ import * as maplibregl from 'maplibre-gl'
 import type { GeoJSONSource, MapLayerMouseEvent, MapMouseEvent } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { useEffect, useRef } from 'react'
-import { bedBath, money, type ListingProps, type Listings, type Neighborhoods } from './api'
+import { bedBath, money, sourceLink, type ListingProps, type Listings, type Neighborhoods } from './api'
 
 // Free CARTO basemap, no API key needed. Fine for personal use.
 const BASEMAP = 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json'
@@ -242,5 +242,15 @@ function popupContent(p: ListingProps): HTMLElement {
   line('popup-addr', p.address ?? '')
   line('popup-meta', [p.neighborhood, p.property_type, p.source].filter(Boolean).join(' · '))
   if (p.posted_at) line('popup-meta', `Listed ${new Date(p.posted_at).toLocaleDateString()}`)
+  const link = sourceLink(p)
+  if (link) {
+    const a = document.createElement('a')
+    a.className = 'source-link'
+    a.href = link.href
+    a.target = '_blank'
+    a.rel = 'noopener noreferrer'
+    a.textContent = `View on ${link.site} ↗`
+    el.appendChild(a)
+  }
   return el
 }

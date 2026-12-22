@@ -6,7 +6,9 @@ import {
   fetchMeta,
   fetchNeighborhoods,
   money,
+  sourceLink,
   type Filters,
+  type ListingProps,
   type Listings,
   type Meta,
   type Neighborhoods,
@@ -18,6 +20,18 @@ const EMPTY: Listings = { type: 'FeatureCollection', features: [] }
 function quantile(sorted: number[], q: number) {
   if (!sorted.length) return 0
   return sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))]
+}
+
+function SourceLink({ listing }: { listing: ListingProps }) {
+  const link = sourceLink(listing)
+  if (!link) return null
+  return (
+    // Don't also select the row (and move the map) when opening the listing.
+    <a className="source-link" href={link.href} target="_blank" rel="noopener noreferrer"
+      onClick={(e) => e.stopPropagation()}>
+      View on {link.site} ↗
+    </a>
+  )
 }
 
 export default function App() {
@@ -204,6 +218,7 @@ export default function App() {
               </div>
               <div className="addr">{p.address}</div>
               <div className="muted small">{[p.neighborhood, p.property_type].filter(Boolean).join(' · ')}</div>
+              <SourceLink listing={p} />
             </li>
           ))}
         </ul>
